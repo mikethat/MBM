@@ -8,7 +8,8 @@ const DATA = {
   kencleng: 161,
   porsi: [["Jumat Berkah","Jumat",3200],["Rabu Pagi","Rabu pagi",1000],["Sabtu Malam Ahad","Sabtu malam",1600],["Senin Malam Selasa","Senin malam",1200],["Kamis Malam Jumat","Kamis malam",600]],
   hargaPorsi: 15000,
-  foto: "masjid.jpg",
+  // Bilah donasi muncul setelah "terkumpul" diisi angka
+  donasi: [{nama:"Sedekah Makan", terkumpul:null, target:114000000, per:"per bulan, estimasi"}],
   qris: "",   // mis. "img/qris.png"
   berita: [], // {judul:"", tanggal:"", isi:"", foto:"img/..."}
   galeri: []  // {foto:"img/...", ket:""}

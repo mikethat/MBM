@@ -4,22 +4,22 @@ const wib=()=>new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta
 const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const h=wib().getDay(), rp=n=>n.toLocaleString("id-ID");
 
-$("#today").innerHTML=`<div><h3>Ba'da Subuh</h3>${D.subuh[h]}</div>`+(D.maghrib[h]?`<div><h3>Ba'da Maghrib</h3>${D.maghrib[h]}</div>`:"");
 $("#week").innerHTML="<tr><th>Hari</th><th>Ba'da Subuh</th><th>Ba'da Maghrib</th></tr>"+[1,2,3,4,5,6,0].map(i=>`<tr class="${i===h?"now":""}"><th>${HARI[i]}</th><td>${D.subuh[i]}</td><td>${D.maghrib[i]||"-"}</td></tr>`).join("");
 const total=D.porsi.reduce((a,p)=>a+p[2],0);
 $("#porsi").innerHTML=D.porsi.map(p=>`<tr><td>${p[0]}<br><small>${p[1]}</small></td><td>${rp(p[2])} porsi</td></tr>`).join("")+`<tr><th>Total</th><th>${rp(total)} porsi<br><small>± Rp${rp(total*D.hargaPorsi)} (Rp${rp(D.hargaPorsi)}/porsi)</small></th></tr>`;
 $("#kc").textContent=D.kencleng;$("#watxt").textContent=D.waTampil;
 document.querySelectorAll("[data-wa]").forEach(a=>a.href=`https://wa.me/${D.wa}?text=${encodeURIComponent(a.dataset.wa)}`);
-if(D.foto){$("#beranda").style.background=`linear-gradient(90deg,#003b75e6,#003b7566),url("${D.foto}") center/cover`}
-if(D.foto){$("#beranda").classList.add("berfoto")}
+const BLN=d=>d.toLocaleDateString("id-ID",{month:"short"});
+let ag="";
+for(let i=0;i<5;i++){const d=wib();d.setDate(d.getDate()+i);const x=d.getDay();
+ for(const [w,n] of [["Ba'da Subuh",D.subuh[x]],["Ba'da Maghrib",D.maghrib[x]]]) if(n) ag+=`<article class="ag"><time><b>${d.getDate()}</b>${BLN(d)}</time><div><small>${HARI[x]}, ${w}${i?"":" (hari ini)"}</small><h3>${n}</h3></div></article>`}
+$("#agenda").innerHTML=ag;
+$("#target").innerHTML=D.donasi.filter(p=>p.terkumpul!==null&&p.target).map(p=>{const v=Math.min(100,Math.round(p.terkumpul/p.target*100));return`<p>${esc(p.nama)}: ${v}%<progress max="100" value="${v}"></progress><small>Terkumpul Rp${rp(p.terkumpul)} dari Rp${rp(p.target)} (${esc(p.per)})</small></p>`}).join("");
 if(D.qris){$("#qris").src=D.qris;$("#qris").hidden=false}
-if(D.berita.length){$("#berita").hidden=false;$('nav a[href="#berita"]').hidden=false;$("#news").innerHTML=D.berita.map(b=>`<article>${b.foto?`<img loading="lazy" src="${esc(b.foto)}" alt="">`:""}<h3>${esc(b.judul)}</h3><small>${esc(b.tanggal)}</small><p>${esc(b.isi)}</p><a href="https://wa.me/?text=${encodeURIComponent(b.judul+" "+location.href)}">Bagikan ke WhatsApp</a></article>`).join("")}
-if(D.galeri.length){$("#galeri").hidden=false;$("#gal").innerHTML=D.galeri.map(g=>`<figure><img loading="lazy" src="${esc(g.foto)}" alt="${esc(g.ket)}"><figcaption>${esc(g.ket)}</figcaption></figure>`).join("")}
-
-$("#menu").onclick=e=>e.target.setAttribute("aria-expanded",$("#nav").classList.toggle("open"));
-$("#nav").onclick=()=>{$("#nav").classList.remove("open");$("#menu").setAttribute("aria-expanded",false)};
-$("#salin").onclick=async()=>{try{await navigator.clipboard.writeText($("#norek").textContent);$("#status").textContent="Nomor rekening tersalin."}catch{$("#status").textContent="Gagal menyalin. Tekan lama nomor di atas untuk menyalin."}};
-
+if(D.berita.length)$("#berita").hidden=false,$("#news").innerHTML=D.berita.map(b=>`<article class="ag">${b.foto?`<img src="${esc(b.foto)}" alt="">`:""}<div><small>${esc(b.tanggal)}</small><h3>${esc(b.judul)}</h3><p>${esc(b.isi)}</p></div></article>`).join("");
+if(D.galeri.length)$("#galeri").hidden=false,$("#gal").innerHTML=D.galeri.map(g=>`<figure><img src="${esc(g.foto)}" alt="${esc(g.ket)}"><figcaption>${esc(g.ket)}</figcaption></figure>`).join("");
+document.querySelectorAll(".prog").forEach(b=>b.onclick=()=>{const {t,d}=b.dataset;$("#dlg h3").textContent=t;$("#dlg p").textContent=d;$("#tanya").href=`https://wa.me/${D.wa}?text=${encodeURIComponent("Assalamu'alaikum, saya ingin bertanya tentang "+t+".")}`;$("#dlg").showModal()});
+$("#salin").onclick=async()=>{try{await navigator.clipboard.writeText($("#norek").textContent);$("#status").textContent="Nomor rekening tersalin."}catch{$("#status").textContent="Gagal menyalin. Tekan lama nomor untuk menyalin."}};
 const NAMA={Fajr:"Subuh",Sunrise:"Terbit",Dhuhr:"Dzuhur",Asr:"Ashar",Maghrib:"Maghrib",Isha:"Isya"};
 async function shalat(){
   const n=wib(), tg=`${n.getDate()}-${n.getMonth()+1}-${n.getFullYear()}`;
